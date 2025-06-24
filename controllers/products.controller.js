@@ -1,40 +1,38 @@
-const { Producto } = require('../models')
+const { Producto } = require('../models');
 
 const getProducts = async (req, res) => {
     try {
-        const productos = await Producto.findAll()
-        res.json({ data: productos, status: 200, message: 'Productos obtenidos de manera exitosa' })
+        const productos = await Producto.findAll();
+        res.json({ data: productos, status: 200, message: 'Productos obtenidos de manera exitosa' });
     } catch (error) {
-        res.status(500).json({ message: 'Error al obtener productos' })
+        res.status(500).json({ message: 'Error al obtener productos' });
     }
-}
+};
 
 const getProductById = async (req, res) => {
     try {
-
-        const producto = await Producto.findByPk(req.params.id)
-
+        const producto = await Producto.findByPk(req.params.id);
         if (!producto) {
-            return res.status(404).json({ message: 'Producto no encontrado' })
+            return res.status(404).json({ message: 'Producto no encontrado' });
         }
-        res.json({ data: producto, status: 200, message: 'Producto encontrado' })
+        res.json({ data: producto, status: 200, message: 'Producto encontrado' });
     } catch (error) {
-        res.status(500).json({ message: 'Error al buscar el producto' })
+        res.status(500).json({ message: 'Error al buscar el producto' });
     }
-}
+};
 
 const createProduct = async (req, res) => {
-    const { nombre, precio } = req.body
+    const { nombre, precio } = req.body;
     try {
         if (!nombre || !precio) {
-            return res.status(400).json({ message: 'Faltan datos obligatorios' })
+            return res.status(400).json({ message: 'Faltan datos obligatorios' });
         }
-        const nuevoProducto = await Producto.create({ nombre, precio })
-        res.json({ status: 201, data: nuevoProducto, message: 'Producto creado exitosamente' })
+        const nuevoProducto = await Producto.create({ nombre, precio });
+        res.json({ status: 201, data: nuevoProducto, message: 'Producto creado exitosamente' });
     } catch (error) {
-        res.status(500).json({ message: 'Hubo un error al crear el producto' })
+        res.status(500).json({ message: 'Hubo un error al crear el producto' });
     }
-}
+};
 
 const updateProduct = async (req, res) => {
     try {
@@ -56,7 +54,6 @@ const updateProduct = async (req, res) => {
     }
 };
 
-
 const deleteProduct = async (req, res) => {
     try {
         const producto = await Producto.findByPk(req.params.id);
@@ -72,11 +69,10 @@ const deleteProduct = async (req, res) => {
     }
 };
 
-
 module.exports = {
     getProducts,
     getProductById,
     createProduct,
     updateProduct,
     deleteProduct
-}
+};

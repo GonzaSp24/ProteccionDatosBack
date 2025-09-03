@@ -3,7 +3,7 @@ const { Usuario } = require('../models');
 // Obtener todos los usuarios
 const getUsuarios = async (req, res) => {
     try {
-        const usuarios = await Usuario.findAll();
+        const usuarios = await Usuario.findAll({ attributes: ['id', 'nombre', 'email', 'rol'] });
         res.json({ status: 200, data: usuarios });
     } catch (error) {
         res.status(500).json({ status: 500, message: 'Error al obtener usuarios', error: error.message });
@@ -13,7 +13,7 @@ const getUsuarios = async (req, res) => {
 // Obtener usuario por ID
 const getUsuarioById = async (req, res) => {
     try {
-        const usuario = await Usuario.findByPk(req.params.id);
+        const usuario = await Usuario.findByPk(req.params.id, { attributes: ['id', 'nombre', 'email', 'rol'] });
         if (!usuario) {
             return res.status(404).json({ status: 404, message: 'Usuario no encontrado' });
         }
@@ -23,15 +23,15 @@ const getUsuarioById = async (req, res) => {
     }
 };
 
-// Crear nuevo usuario
+// Crear nuevo usuario (se asume que se hace a través de una ruta de registro sin token)
 const createUsuario = async (req, res) => {
-    const { nombre, email, edad } = req.body;
+    const { nombre, email, edad, password } = req.body;
     try {
-        if (!nombre || !email || !edad) {
+        if (!nombre || !email || !edad || !password) {
             return res.status(400).json({ status: 400, message: 'Faltan campos obligatorios' });
         }
-
-        const nuevoUsuario = await Usuario.create({ nombre, email, edad });
+        // Se debe agregar lógica para encriptar el password
+        const nuevoUsuario = await Usuario.create({ nombre, email, edad, password, rol: 'cliente' });
         res.status(201).json({ status: 201, data: nuevoUsuario, message: 'Usuario creado exitosamente' });
     } catch (error) {
         res.status(500).json({ status: 500, message: 'Error al crear usuario', error: error.message });
@@ -75,10 +75,30 @@ const deleteUsuario = async (req, res) => {
     }
 };
 
+// Nuevo controlador para que el administrador pueda editar el rol
+const updateUserRole = async (req, res) => {
+    const { rol } = req.body;
+    try {
+        const usuario = await Usuario.findByPk(req.params.id);
+        if (!usuario) {
+            return res.status(404).json({ status: 404, message: 'Usuario no encontrado' });
+        }
+        if (!['admin', 'moderador', 'cliente'].includes(rol)) {
+            return res.status(400).json({ status: 400, message: 'Rol inválido' });
+        }
+        usuario.rol = rol;
+        await usuario.save();
+        res.status(200).json({ status: 200, message: 'Rol de usuario actualizado exitosamente', data: usuario });
+    } catch (error) {
+        res.status(500).json({ status: 500, message: 'Error al actualizar el rol del usuario', error: error.message });
+    }
+};
+
 module.exports = {
     getUsuarios,
     getUsuarioById,
     createUsuario,
     updateUsuario,
-    deleteUsuario
+    deleteUsuario,
+    updateUserRole, // Exportar el nuevo controlador
 };

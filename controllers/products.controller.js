@@ -1,39 +1,43 @@
 const { Producto } = require('../models');
 
+// Obtener todos los productos
 const getProducts = async (req, res) => {
     try {
         const productos = await Producto.findAll();
-        res.json({ data: productos, status: 200, message: 'Productos obtenidos de manera exitosa' });
+        res.json({ status: 200, data: productos });
     } catch (error) {
-        res.status(500).json({ message: 'Error al obtener productos' });
+        res.status(500).json({ status: 500, message: 'Error al obtener productos', error: error.message });
     }
 };
 
+// Obtener producto por ID
 const getProductById = async (req, res) => {
     try {
         const producto = await Producto.findByPk(req.params.id);
         if (!producto) {
-            return res.status(404).json({ message: 'Producto no encontrado' });
+            return res.status(404).json({ status: 404, message: 'Producto no encontrado' });
         }
-        res.json({ data: producto, status: 200, message: 'Producto encontrado' });
+        res.json({ status: 200, data: producto });
     } catch (error) {
-        res.status(500).json({ message: 'Error al buscar el producto' });
+        res.status(500).json({ status: 500, message: 'Error al obtener producto', error: error.message });
     }
 };
 
+// Crear nuevo producto
 const createProduct = async (req, res) => {
     const { nombre, precio } = req.body;
     try {
         if (!nombre || !precio) {
-            return res.status(400).json({ message: 'Faltan datos obligatorios' });
+            return res.status(400).json({ status: 400, message: 'Faltan campos obligatorios' });
         }
         const nuevoProducto = await Producto.create({ nombre, precio });
-        res.json({ status: 201, data: nuevoProducto, message: 'Producto creado exitosamente' });
+        res.status(201).json({ status: 201, data: nuevoProducto, message: 'Producto creado exitosamente' });
     } catch (error) {
-        res.status(500).json({ message: 'Hubo un error al crear el producto' });
+        res.status(500).json({ status: 500, message: 'Error al crear producto', error: error.message });
     }
 };
 
+// Editar producto
 const updateProduct = async (req, res) => {
     try {
         const producto = await Producto.findByPk(req.params.id);
@@ -42,7 +46,6 @@ const updateProduct = async (req, res) => {
         }
 
         const { nombre, precio } = req.body;
-
         producto.nombre = nombre || producto.nombre;
         producto.precio = precio || producto.precio;
 
@@ -54,6 +57,7 @@ const updateProduct = async (req, res) => {
     }
 };
 
+// Eliminar producto
 const deleteProduct = async (req, res) => {
     try {
         const producto = await Producto.findByPk(req.params.id);
